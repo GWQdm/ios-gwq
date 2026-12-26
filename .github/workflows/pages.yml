@@ -7,6 +7,7 @@ on:
     paths:
       - index.html
       - version.json
+      - .github/workflows/pages.yml
 
 permissions:
   contents: read
@@ -31,6 +32,9 @@ jobs:
           cp index.html version.json _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
