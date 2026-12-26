@@ -31,10 +31,18 @@ jobs:
           done
           ls -l iOS-GWQ-v3.0.0.apk
 
+      - name: 取源码
+        run: |
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
+            --max-time 900 -o iOS-GWQ-3.0-source.zip https://aka.doubaocdn.com/s/zSTZ4ar6U0
+          ls -l iOS-GWQ-3.0-source.zip
+          unzip -tq iOS-GWQ-3.0-source.zip | tail -1
+
       - name: 校验
         run: |
           cat > expected.txt <<'EOF'
           3d4ad113321d86ed7a5727eb3811ee70d8fde25333e16513f9d1daae004c2057  iOS-GWQ-v3.0.0.apk
+          f97ae84b3c60820db43d4a0d02699bd75d9a2afff0004b2bc874235eccb19367  iOS-GWQ-3.0-source.zip
           EOF
           sha256sum -c expected.txt
 
@@ -46,5 +54,6 @@ jobs:
           gh release create v3.0.0 \
             --title "iOS GWQ 3.0" \
             --notes-file notes-3.0.0.md \
-            iOS-GWQ-v3.0.0.apk
+            iOS-GWQ-v3.0.0.apk \
+            iOS-GWQ-3.0-source.zip
           gh release view v3.0.0
