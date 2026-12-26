@@ -11,5 +11,6 @@
   "upstream": "tiann/iDroid",
   "upstreamCommit": "3bb2eeba81cdb1ba5382f68a9637b2dd679cb14c",
   "feedback": "WE178113@qq.com",
+  "updated": "2026-12-26",
   "notes": "3.0：跟到上游 12-26 主线，深蓝主题、芯片行、兼容模式、底部确认、应用内更新、邮件反馈"
 }
