@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iOS GWQ — 在安卓上跑 iOS</title>
+<meta name="description" content="iOS GWQ：GWQ 工作室出品的安卓 iOS 运行环境。深蓝界面、多芯片适配、应用内更新与邮件反馈。">
+<style>
+  :root{
+    --bg:#04101C; --card:#0C1B2B; --line:#1D3A55;
+    --accent:#0A84FF; --accent-dim:#0A84FF33; --text:#F5F5F7; --sub:#8E9AAB;
+    --ok:#32D74B; --warn:#FFB340;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 15% -10%, #0A84FF22, transparent 60%),
+      radial-gradient(900px 500px at 90% 10%, #0A84FF14, transparent 55%);
+    background-repeat:no-repeat;
+  }
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:26px 0;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.2px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(160deg,#0A84FF,#054C96);
+    display:grid;place-items:center;box-shadow:0 6px 20px #0A84FF40;font-size:17px}
+  nav a{color:var(--sub);margin-left:26px;font-size:14px}
+  nav a:hover{color:var(--text)}
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);
+    border-radius:999px;font-size:13px;color:var(--sub);background:#0C1B2B88}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  h1{font-size:52px;line-height:1.12;letter-spacing:-1px;margin:20px 0 16px;font-weight:700}
+  h1 span{background:linear-gradient(100deg,#4FB2FF,#0A84FF 60%,#7FD3FF);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--sub);font-size:17px;max-width:520px}
+  .cta{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:14px;
+    font-weight:600;font-size:15px;transition:.18s;border:1px solid transparent}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 30px #0A84FF45}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 36px #0A84FF60}
+  .btn-ghost{border-color:var(--line);color:var(--text);background:#0C1B2B66}
+  .btn-ghost:hover{border-color:#2E5C86;background:#0C1B2B}
+  .meta{color:#6C7A8C;font-size:13px;margin-top:14px}
+  .phone{
+    width:270px;height:560px;margin:0 auto;border-radius:38px;position:relative;
+    background:linear-gradient(180deg,#0E2740,#061421);
+    border:1px solid #1D3A55;
+    box-shadow:0 40px 90px #00000080, inset 0 1px 0 #ffffff14;
+    overflow:hidden;
+  }
+  .notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    width:92px;height:26px;background:#02090F;border-radius:14px}
+  .screen{position:absolute;inset:10px;border-radius:30px;overflow:hidden;
+    background:linear-gradient(180deg,#071827,#04101C 55%)}
+  .statusbar{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-between;
+    padding:0 22px;font-size:11px;color:#B9C7D6;font-variant-numeric:tabular-nums}
+  .island{position:absolute;top:34px;left:20px;right:20px;display:flex;flex-direction:column;gap:10px}
+  .appicon{width:44px;height:44px;border-radius:12px;background:linear-gradient(160deg,#0A84FF,#054C96);
+    display:grid;place-items:center;font-size:20px;box-shadow:0 8px 22px #0A84FF50}
+  .rows{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .row{height:38px;border-radius:11px;background:#0C1B2B99;border:1px solid #1D3A5555;
+    display:flex;align-items:center;padding:0 12px;font-size:11px;color:#9FB2C6;gap:8px}
+  .row i{width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:.85}
+  .dock{position:absolute;bottom:16px;left:20px;right:20px;height:56px;border-radius:18px;
+    background:#0C1B2B99;border:1px solid #1D3A5555;display:flex;align-items:center;justify-content:space-around}
+  .dock span{width:36px;height:36px;border-radius:11px;background:linear-gradient(160deg,#123C5E,#0A2138)}
+  section{padding:72px 0}
+  h2{font-size:30px;letter-spacing:-.4px;margin-bottom:10px}
+  .sub{color:var(--sub);margin-bottom:36px;max-width:620px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .card{background:linear-gradient(180deg,#0C1B2B,#081422);border:1px solid var(--line);
+    border-radius:18px;padding:24px;transition:.2s}
+  .card:hover{transform:translateY(-3px);border-color:#2E5C86;box-shadow:0 18px 40px #00000055}
+  .card h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .ico{width:30px;height:30px;border-radius:9px;background:var(--accent-dim);display:grid;place-items:center;
+    font-size:15px;color:#7FD3FF}
+  .card p{color:var(--sub);font-size:14px}
+  .panel{background:linear-gradient(180deg,#0C1B2B,#081422);border:1px solid var(--line);
+    border-radius:20px;padding:28px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:8px}
+  .step{position:relative;padding-left:44px}
+  .num{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:9px;background:#0A84FF1F;
+    border:1px solid #0A84FF55;color:#7FD3FF;display:grid;place-items:center;font-size:13px;font-weight:600}
+  .step h4{font-size:15px;margin-bottom:4px}
+  .step p{color:var(--sub);font-size:13.5px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #14283C}
+  th{color:var(--sub);font-weight:500;font-size:13px}
+  td code{background:#0A1D2E;padding:2px 7px;border-radius:6px;font-size:12.5px;color:#8FD0FF}
+  .note{border-left:2px solid var(--warn);padding:10px 14px;color:#C9B48E;background:#FFB3400D;
+    border-radius:0 10px 10px 0;font-size:13.5px;margin-top:16px}
+  footer{border-top:1px solid #12253A;margin-top:40px;padding:30px 0 46px;color:#5E6E80;font-size:13px;
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;padding-top:36px}
+    .phone{transform:scale(.92)}
+    h1{font-size:38px}
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">◐</div>iOS GWQ</div>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#install">安装</a>
+      <a href="#device">机型</a>
+      <a href="#feedback">反馈</a>
+      <a href="https://github.com/GWQdm/ios-gwq" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="pill"><span class="dot"></span>3.0 · 跟上上游 12 月 26 日主线</div>
+      <h1>在安卓手机上<br><span>跑一个 iOS</span></h1>
+      <p class="lead">iOS GWQ 把 iOS 的启动链、显示、音频、外设接到安卓上。深蓝界面，向导把硬件门槛一条条摊开讲清楚，能跑就让你跑，跑不了也告诉你是哪一项卡住。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/GWQdm/ios-gwq/releases/latest">下载 APK</a>
+        <a class="btn btn-ghost" href="https://github.com/GWQdm/ios-gwq">查看源码</a>
+      </div>
+      <p class="meta">Android 8.0 及以上 · arm64 · 需要 arm64 CPU 与 8GB 内存（老机器可开兼容模式试）</p>
+    </div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="island">
+          <div class="appicon">◐</div>
+          <div class="rows">
+            <div class="row"><i></i>准备固件</div>
+            <div class="row"><i></i>检查芯片 · Adreno 650</div>
+            <div class="row"><i></i>兼容模式 · 未开启</div>
+            <div class="row"><i></i>启动 iOS</div>
+          </div>
+        </div>
+        <div class="dock"><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>这一版做了什么</h2>
+    <p class="sub">3.0 不是换个皮：上游这两个月加了一千多个文件，全部跟过来了，再叠上 GWQ 自己的东西。</p>
+    <div class="grid">
+      <div class="card"><h3><span class="ico">◐</span>深蓝主题</h3><p>整套颜色收在一个调色板里：底色 <code>#04101C</code>、卡片 <code>#0C1B2B</code>、强调色 <code>#0A84FF</code>。所有页面、对话框一起变，不靠零散改色。</p></div>
+      <div class="card"><h3><span class="ico">⌁</span>芯片一目了然</h3><p>向导里单列一行芯片：SoC 型号 + GPU 型号。高通平台直接读 <code>kgsl-3d0/gpu_model</code>，适配判断不用猜。</p></div>
+      <div class="card"><h3><span class="ico">⚠</span>门槛先摆出来</h3><p>CPU、内核、存储不达标都是黄色警告，点「下一步」时从底部升起确认条，你点确定才往下走，不悄悄放行。</p></div>
+      <div class="card"><h3><span class="ico">↻</span>应用内更新</h3><p>启动自动查一次，设置 → 关于 → 检查更新也能手动查。版本号来自 GitHub Release，有新版直接提示，下载走 Release 里的 APK。</p></div>
+      <div class="card"><h3><span class="ico">✉</span>反馈直达邮箱</h3><p>写完点发送，跳到手机上任意一款邮箱，正文自动带上版本、机型、芯片、内核、内存和时间，最后一段才是你写的内容。</p></div>
+      <div class="card"><h3><span class="ico">⚙</span>兼容模式与多芯片</h3><p>CPU 或内核不达标也能强制试一次；固件下载默认 12 条连接（1/2/4/6/8/12/16 可选），Adreno 6xx 默认走 Turnip。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" style="padding-top:0">
+  <div class="wrap">
+    <h2>安装</h2>
+    <p class="sub">APK 直接装，覆盖安装不用卸载旧版——签名统一是 GWQ Studio。</p>
+    <div class="panel">
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h4>下载 APK</h4><p>从 <a href="https://github.com/GWQdm/ios-gwq/releases/latest">Releases</a> 拿 <code>iOS-GWQ-v3.0.0.apk</code>，38 MB 左右。</p></div>
+        <div class="step"><div class="num">2</div><h4>允许安装</h4><p>第一次装要允许「安装未知来源应用」，装完可以关掉。</p></div>
+        <div class="step"><div class="num">3</div><h4>走向导</h4><p>首次打开是硬件检查，芯片、内核、存储逐条列；不达标会给兼容模式按钮。</p></div>
+        <div class="step"><div class="num">4</div><h4>备固件</h4><p>iOS 固件可以应用内下载，也可以把 IPSW 放手机里直接选，省流量。</p></div>
+      </div>
+      <div class="note">手机上跑 iOS 走的是原生启动链，不需要开虚拟机。装完第一次启动会检查一遍硬件，缺哪条都会写出来。</div>
+    </div>
+  </div>
+</section>
+
+<section id="device" style="padding-top:0">
+  <div class="wrap">
+    <h2>机型与门槛</h2>
+    <p class="sub">跑得动跑不动，主要看四件事。下面是我们常被问到的几台。</p>
+    <div class="panel">
+      <table>
+        <tr><th>机型</th><th>芯片</th><th>状态</th><th>备注</th></tr>
+        <tr><td>vivo S15</td><td>骁龙 870 · Adreno 650</td><td style="color:var(--ok)">可用</td><td>GPU 走 Turnip；后台管控要放行，子进程上限调到 512</td></tr>
+        <tr><td>骁龙 888 / 8 Gen 1</td><td>Adreno 660 / 730</td><td style="color:var(--ok)">可用</td><td>同样走 Turnip，系统 Vulkan 驱动的扩展不够</td></tr>
+        <tr><td>天玑 8100 / 9000</td><td>Mali-G610 / G710</td><td style="color:var(--warn)">部分可用</td><td>Mali 缺 <code>VK_EXT_robustness2::nullDescriptor</code> 的只能 CPU 渲染，很慢</td></tr>
+        <tr><td>Mali-G720 / G925 新机</td><td>—</td><td style="color:var(--warn)">仅 CPU 渲染</td><td>同上，别指望流畅</td></tr>
+        <tr><td>ARMv8 无 LSE 的老机</td><td>—</td><td style="color:#FF6B6B">不支持</td><td>上游硬门槛，架构指令集缺</td></tr>
+      </table>
+      <div class="note">系统要求：Android 8.0+、arm64、Linux 5.13 以上内核、8GB 内存、50GB 空闲空间。达不到会明说缺哪条，不会假装能跑。</div>
+    </div>
+  </div>
+</section>
+
+<section id="feedback" style="padding-top:0">
+  <div class="wrap">
+    <h2>反馈</h2>
+    <p class="sub">崩了、卡住、想要什么功能，都可以直接说。</p>
+    <div class="panel">
+      <p style="color:var(--sub);font-size:14.5px">应用内：设置 → 支持 → <strong style="color:var(--text)">反馈</strong>。写内容，点发送，会跳到手机上任意一款邮箱，收件人已经填好：<a href="mailto:WE178113@qq.com">WE178113@qq.com</a>。正文里自动带上应用版本、机型、芯片、内核、内存、时间，最后是「以下为反馈内容」加上你写的部分——出了什么问题一看就知道。</p>
+      <div class="cta" style="margin-top:22px">
+        <a class="btn btn-primary" href="mailto:WE178113@qq.com?subject=%5BiOS%20GWQ%5D%20%E5%8F%8D%E9%A6%88">用网页邮箱反馈</a>
+        <a class="btn btn-ghost" href="https://github.com/GWQdm/ios-gwq/issues">提交 Issue</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <div>© 2026 GWQ 工作室 · iOS GWQ 3.0</div>
+    <div>基于 iDroid（GPL-3.0-or-later）· <a href="https://github.com/GWQdm/ios-gwq">源码</a> · <a href="https://github.com/GWQdm/ios-gwq/releases">版本记录</a></div>
+  </footer>
+</div>
+</body>
+</html>
